@@ -44,6 +44,13 @@ dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px;marg
 #tips{color:var(--soft);padding-left:20px;margin:0}#tips li{margin-bottom:6px}
 </style>
 <div id="tabs"><button id="t-s" data-m="s">Сенсор</button><button id="t-o" data-m="o">Офтоб</button><button id="t-n" data-m="n">Ситора</button></div>
+<style>
+#pt h2{font-size:20px;margin:24px 0 2px}#nx{margin:0 0 8px;color:var(--soft)}
+#pl{list-style:none;margin:0;padding:0}#pl li{display:flex;justify-content:space-between;padding:9px 14px;font-size:18px;border-radius:12px}
+#pl b{font-variant-numeric:tabular-nums}#pl .sr{color:var(--soft);font-size:15px;padding-block:4px}#pl .on{background:#f6fbfa;color:var(--dark)}
+#src{font-size:14px;color:var(--soft);margin:8px 0 0}#src a{color:inherit}
+</style>
+<section id="pt" hidden><h2>Вақти намоз</h2><p id="nx"></p><ul id="pl"></ul><p id="src"></p></section>
 <dl><div><dt>Қибла аз шимол</dt><dd id="deg"></dd></div><div><dt>То Каъба</dt><dd id="km"></dd></div>
 <div style="grid-column:1/-1"><dt>Имрӯз офтоб дар самти қибла</dt><dd id="when"></dd></div></dl>
 <button id="m" hidden>Харита</button><div id="box" hidden><div id="map"></div><p id="mt">Хати сурх аз ҷойи шумо ба Каъба меравад. Онро бо кӯча ё бинои наздик муқоиса кунед.</p></div>
@@ -79,13 +86,46 @@ function place(){
  else if(city==="g"){ok=!!gps;if(gps)[la,lo]=gps}
  else[,la,lo]=CITIES[city];
  $("gt").textContent=city==="g"?geo:"";$("again").hidden=city!=="g"||(!old&&gps!==null)||geo.startsWith("Ҷой ҷуста");$("m").hidden=!ok;
- if(!ok){Q=null;$("deg").textContent=$("km").textContent=$("when").textContent="–";return tick()}
+ if(!ok){Q=null;$("deg").textContent=$("km").textContent=$("when").textContent="–";$("pt").hidden=true;return tick()}
  Q=qibla(la,lo);D=decl(la,lo);
- $("deg").textContent=Math.round(Q)%360+"°";$("km").textContent=Math.round(dist(la,lo)).toLocaleString("ru")+" км";drawMap(false);
+ $("deg").textContent=Math.round(Q)%360+"°";$("km").textContent=Math.round(dist(la,lo)).toLocaleString("ru")+" км";drawMap(false);prayers();
  const d=new Date();d.setHours(0,0,0,0);let hit=null,p=null;
  for(let i=0;i<=1440;i++){const t=+d+i*6e4,s=sun(t,la,lo),r=rel(s.az-Q);if(p!==null&&s.el>0&&Math.abs(r)<20&&p*r<=0){hit=new Date(t);break}p=r}
  $("when").textContent=hit?"соати "+String(hit.getHours()).padStart(2,0)+":"+String(hit.getMinutes()).padStart(2,0):"имрӯз намешавад";
  tick()}
+
+/* Ҷадвали расмии Душанбе барои 2026 (shuroiulamo.tj), дақиқаҳо аз нисфи шаб: бомдод, тулӯъ, аср, шом. Фишурда: қимати аввал, баъд фарқи ҳар рӯз */
+const TAB=["360 0x9 -1 0x3 -1 0x2 -1 0x2 -1 0x2 -1 0x2 -1 0 -1 0 -1 7 -1x23 -2x2 -1 -2 0 -1x2 -2x3 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1x2 -2 -1 -2 -1 -2 -1 -2 -1 -2x3 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2x3 -1 -2x2 -1 -2 -1x12 0 -1x3 0 -1x2 0 -1 0 -1x2 0 -1 0x2 -1 0x3 -1 0x9 1 0x3 1 0x2 1 0x2 1 0x3 1x2 0 1x3 0 1x3 0 1x3 0 1x42 2 1x2 0 1x3 0 1x7 0 1x8 0 1x69 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0", "459 0x9 -1 0x3 -1 0x2 -1 0x2 -1 0x2 -1 0 -1 0 -1x33 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2x2 -1 -2 -1 -2 -1 -2 -5 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2 -1 -2x3 -1 -2x2 -1 -2 -1x12 0 -1x3 0 -1x2 0 -1 0 -1 0 5 -1 0x2 -1 0x3 -1 0x9 1 0x3 1 0x2 1 0x2 1 0 1 0 1 0 1 0 1x2 0 1 0 1x2 0 1x3 0 1x4 0 1x5 0 1x8 0 1x9 0 1x8 0 1x9 0 1x7 0 1x8 0 1x7 0 1x22 0 1x8 5 1x16 2 1x10 2 1 -1 1x6 0 1x4 0 1x3 0 1 0 1x2 0 1 0x2 1 0x2 1 0x2", "921 1x112 2 -1 2 1x13 0 1x8 0 1x5 0 1x4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1x3 0 1 0 1 0x4 -1 0x3 -1 0x2 -1 0 -1 0 -1 0 -1x7 0 -1x5 0 -1x3 -2 -1x3 -2 -1 -2 -1x2 -2 -1 -2 -1x3 -2 -1 -2 -1x3 -2 -1x3 -2 -1x3 -2 -1x4 -2 -1x2 -2x2 -1 -2 -1x2 -2 -1 -2 -1x2 -2 -1x2 -2 -1x3 -2 -1x4 -2x2 -1 -2x2 -1 -2 -1 -2x2 -1 -2 -1 -2 -1 -2x2 -1 -2 -1x22 0 -1x3 0 -1x2 0 -1 0 -1 0 -1 0 -1 0x3 -1x2 0 -1 0 -1 0 -1 0x9 1 0x3 1 0x2 1 0 1 0 1x3", "1042 1x33 2 1x3 2 1x10 2 1x4 2 1x2 2 1x71 0 1x8 0 1 0 2 1x2 0 1x4 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1x2 0x3 1 0x5 -1x2 0x4 -1 0x2 -1 0x2 -1 0 -1 0 -1x2 0 -1x2 0 -1x12 -2 -1x3 -2 -1 -2 -1x2 -2 -1 -2 -1x3 -2 -1 -2 -1x3 -2 -1x3 -2 -1x2 0 -2 -1 -2x2 -1 -2 -1 -2 -1 -2 -1 -2x2 -1 -2 -1 -2x2 -1 -2 -1 -2x2 -1 -2 -1 -2x2 -1x3 -2x2 -1 -2x2 -1 -2 -1 -2x2 -1 -2 -1 -2 -1 -2x2 -1 -2 -1x22 0 -1x3 0 -1x2 0 -1 0 -1 0 -1 0 -1 0x4 -1 0x7 -1 0 1 0x6 1 0x2 1 0x2 1 0 1 0 1 0 1"].map(t=>{const a=t.split(" "),v=[+a[0]];for(const q of a.slice(1)){const[d,n]=q.split("x");for(let i=+(n||1);i--;)v.push(v.at(-1)+ +d)}return v});
+const KH={140:1275,192:1290}; /* рӯзҳое, ки хуфтан аз шом+90 як дақиқа фарқ дорад */
+/* Фарқ аз Душанбе бо дақиқа, аз эзоҳи ҳамон ҷадвал */
+const NEAR=[["Душанбе",38.5598,68.787,0],["Истаравшан",39.9108,69.0064,-1],["Кӯлоб",37.9146,69.7845,-4],["Хуҷанд",40.2826,69.6222,-3],["Рашт",39.0269,70.3744,-6],["Конибодом",40.2941,70.4312,-6],["Исфара",40.1265,70.6253,-7],["Ашт",40.67,70.36,-6],["Хоруғ",37.4897,71.553,-11],["Мурғоб",38.1702,73.9667,-20],["Ҳамадонӣ",37.65,69.64,-3],["Муъминобод",38.108,70.029,-5],["Бохтар",37.8364,68.7803,4],["Панҷакент",39.4952,67.6093,5],["Шаҳритус",37.266,68.139,3],["Айнӣ",39.394,68.537,1],["Турсунзода",38.5108,68.2303,3]];
+const NAMES=["Бомдод","Тулӯи офтоб","Пешин","Аср","Шом","Хуфтан"],DAY=864e5;
+const far=(a,b,c,d)=>{const x=(d-b)*Math.cos((a+c)/2*R);return Math.hypot(x,c-a)*111.2};
+/* Вақти расмӣ: рӯзи k аз имрӯз, бо вақти Душанбе (UTC+5) */
+function official(k,off){const d=new Date(Date.now()+5*36e5+k*DAY),y=d.getUTCFullYear(),m=d.getUTCMonth(),n=m===1&&d.getUTCDate()===29?28:d.getUTCDate(),i=(Date.UTC(2026,m,n)-Date.UTC(2026,0,1))/DAY,z=Date.UTC(y,m,d.getUTCDate())-5*36e5;
+ return[TAB[0][i],TAB[1][i],760,TAB[2][i],TAB[3][i],KH[i]??TAB[3][i]+90].map(v=>z+(v+off)*6e4)}
+/* Ҳисоби умумӣ: бомдод 18°, хуфтан 17°, аср ҳанафӣ. Дар арзҳои баланд ҳиссаи шаб */
+function general(k){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()+k);
+ const at=t=>{const n=t/DAY-10957.5,g=(357.529+.98560028*n)*R,q=280.459+.98564736*n,l=(q+1.915*Math.sin(g)+.02*Math.sin(2*g))*R,e=23.439*R;return{de:Math.asin(Math.sin(e)*Math.sin(l)),eq:rel(q-Math.atan2(Math.cos(e)*Math.sin(l),Math.cos(l))/R)*4}};
+ const z=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()),noon=z+(720-lo*4-at(z+(12-lo/15)*36e5).eq)*6e4,p=la*R;
+ const hit=(alt,sg)=>{let t=noon;for(let i=0;i<3;i++){const{de}=at(t),c=(Math.sin((typeof alt==="function"?alt(de):alt)*R)-Math.sin(p)*Math.sin(de))/(Math.cos(p)*Math.cos(de));if(Math.abs(c)>1)return NaN;t=noon+sg*Math.acos(c)/R*4*6e4}return t};
+ const sr=hit(-.833,-1),ss=hit(-.833,1),night=DAY-(ss-sr);if(!Number.isFinite(sr))return null;
+ let f=hit(-18,-1),w=hit(-17,1);const ap=!Number.isFinite(f)||!Number.isFinite(w)||sr-f>night*.3||w-ss>night*17/60;
+ if(!(sr-f<=night*.3))f=sr-night*.3;if(!(w-ss<=night*17/60))w=ss+night*17/60;
+ const o=[f,sr,noon+6e4,hit(x=>Math.atan(1/(2+Math.tan(Math.abs(p-x))))/R,1),ss,w];o.ap=ap;return o}
+let ptk="";
+function prayers(){
+ $("pt").hidden=Q===null;if(Q===null)return;
+ const zone=Intl.DateTimeFormat().resolvedOptions().timeZone,near=NEAR.map(c=>[far(la,lo,c[1],c[2]),c]).sort((a,b)=>a[0]-b[0])[0],tj=near[0]<120&&(zone==="Asia/Dushanbe"||(city!=="g"&&city!=="x"&&+city<16));
+ const f=tj?k=>official(k,near[1][3]):general,a=f(0);
+ if(!a){$("nx").textContent="Имрӯз дар ин ҷо офтоб намебарояд ё намешинад. Аз масҷиди наздик пурсед.";$("pl").innerHTML=$("src").textContent="";ptk="";return}
+ const now=Date.now();let i=a.findIndex((t,j)=>j!==1&&t>now),t=a[i];if(i<0){i=0;t=(f(1)||a)[0]}
+ const m=Math.max(1,Math.ceil((t-now)/6e4)),h=m/60|0;put("nx",NAMES[i]+" баъд аз "+(h?h+" соат"+(m%60?"у "+m%60+" дақиқа":""):m+" дақиқа"));
+ const fm=new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",...(tj?{timeZone:"Asia/Dushanbe"}:{})}),key=i+a.map(x=>fm.format(Math.round(x/6e4)*6e4)).join()+tj+near[1][0];if(key===ptk)return;ptk=key;
+ $("pl").innerHTML=a.map((x,j)=>`<li class="${j===1?"sr":j===i?"on":""}"><span>${NAMES[j]}</span><b>${fm.format(Math.round(x/6e4)*6e4)}</b></li>`).join("");
+ const yr=new Date(now+5*36e5).getUTCFullYear(),o=near[1][3];
+ $("src").innerHTML=tj?`Ҷадвали расмии <a href="https://shuroiulamo.tj/tj/namaz">Маркази исломии Тоҷикистон</a>, ${near[1][0]}${o?` (${o>0?"+":"−"}${Math.abs(o)} дақиқа аз Душанбе)`:""}.${yr===2026?"":" Вақтҳо аз ҷадвали соли 2026 гирифта шудаанд ва метавонанд чанд дақиқа фарқ кунанд."}`
+  :`Ҳисоби умумӣ: бомдод 18°, хуфтан 17°, аср ҳанафӣ.${a.ap?" Дар ин мавсим шафақ пурра намеравад, бинобар ин бомдод ва хуфтан тахминианд.":""} Бо ҷадвали масҷиди маҳаллӣ муқоиса кунед.`}
 
 const live=()=>mode==="s"&&head!==null&&Date.now()-last<3000;
 const put=(i,t)=>{if($(i).textContent!==t)$(i).textContent=t};
@@ -149,6 +189,6 @@ $("m").onclick=async()=>{const b=$("box");b.hidden=!b.hidden;$("m").textContent=
 place();if(city==="g")locate();if(mode==="s"){start(false)}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&city==="g")locate()});
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
-setInterval(tick,1000);
+setInterval(tick,1000);setInterval(prayers,10000);
 }
 </script></body></html>
